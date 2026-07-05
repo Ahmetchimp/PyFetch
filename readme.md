@@ -1,64 +1,60 @@
 ```markdown
 # PyFetch
 
-PyFetch is a minimalist, Python-based system fetch utility that displays your system information alongside a TrueColor (24-bit) ASCII art representation of any user-provided image.
+**PyFetch** is an advanced, cross-platform system information and security diagnostics utility. Moving beyond standard system fetchers, it combines deep hardware probing with network analysis and local security diagnostics, all presented alongside dynamically generated TrueColor (24-bit) ASCII art. 
 
-## ⚙️ How It Works
+Built with performance and accuracy in mind, PyFetch bypasses superficial OS APIs to read directly from lower-level system files and interfaces, ensuring precise hardware identification across environments, with specific optimizations for Arch-based distributions.
 
-The project operates by gathering data from two main pipelines and rendering them side-by-side in the terminal:
+## ✨ Core Features
 
-1. **Image Processing (ASCII Conversion):**
-   * Utilizes the `Pillow` library to resize the target image, adjusting for terminal character proportions (preserving the aspect ratio based on the target width).
-   * Reads the precise RGB values for every pixel.
-   * Calculates the luminance of each pixel using the grayscale standard formula (`0.2126*R + 0.7152*G + 0.0722*B`). This brightness value dictates the corresponding ASCII character mapping (`@%#*+=-:. `).
-   * Wraps the selected character in ANSI TrueColor escape sequences (`\033[38;2;R;G;Bm`) to accurately reflect the original pixel color in the terminal.
+* **Aesthetic TrueColor ASCII Generation:** Seamlessly converts any input image into terminal-ready ASCII art using precise luminance mapping and ANSI 24-bit escape sequences.
+* **Deep Hardware Probing:** Directly parses `/proc/cpuinfo`, `lspci`, and `wmic` to extract exact CPU architectures and GPU models, ignoring generic OS fallbacks.
+* **Security Diagnostics:** Integrates a multi-threaded local port scanner to rapidly identify open, listening local ports (SSH, HTTP, databases) with zero operational latency.
+* **Network Mapping:** Enumerates active network interfaces, dynamically displaying assigned local IP and hardware MAC addresses.
+* **Multi-Manager Package Counting:** Optimized specifically for Arch ecosystems (`pacman`), while intelligently adapting to `dpkg` and `flatpak` across other Linux environments.
 
-2. **System Information Gathering:**
-   * Leverages Python's native `platform` and `os` modules to fetch the kernel version, operating system, CPU architecture, username, and hostname.
-   * Utilizes the `psutil` library to calculate real-time RAM allocation (used/total memory).
+## 🚀 Quick Start & Usage
 
-3. **Rendering:**
-   * Combines the colored ASCII line array and the system information array. It iterates through the maximum length of both arrays, printing them concurrently with dynamic padding to ensure perfectly aligned side-by-side terminal output.
+Below is the complete workflow to install dependencies, clone the repository, and run PyFetch with all security and network diagnostics enabled.
 
-## 🚀 Installation
-
-Clone the repository and navigate into the directory:
 ```bash
+# 1. Clone the repository and navigate into the directory
 git clone [https://github.com/Ahmetchimp/pyfetch.git](https://github.com/Ahmetchimp/pyfetch.git)
 cd pyfetch
 
-```
-
-Install the required dependencies:
-
-```bash
+# 2. Install the required Python dependencies
 pip install -r requirements.txt
 
-```
+# 3. Basic Execution (Standard System Fetch)
+python pyfetch.py -i profile.png
 
-## 💻 Usage
-
-To execute the tool, providing an image path is mandatory:
-
-```bash
-python pyfetch.py -i your_image.jpg
+# 4. Advanced Execution (Network mapping & Port scanning enabled)
+python pyfetch.py -i profile.png -n -p -w 40
 
 ```
 
-**Optional Arguments:**
-You can adjust the width of the ASCII art (in terminal characters) using the `-w` or `--width` flag. The default width is 35.
+## 🛠️ Command-Line Arguments
 
-```bash
-python pyfetch.py -i profile.png -w 45
+PyFetch is designed to be highly modular. You can adjust its output using the following flags:
 
-```
+| Flag | Long Name | Description |
+| --- | --- | --- |
+| `-i` | `--image` | **[Required]** The file path to the target image to be rendered as ASCII art. |
+| `-w` | `--width` | **[Optional]** Defines the character width of the ASCII output. Default is `35`. |
+| `-n` | `--network` | **[Optional]** Triggers the network diagnostic module, revealing active interfaces, IPs, and MAC addresses. |
+| `-p` | `--ports` | **[Optional]** Executes the multi-threaded local port scanner to list common open ports. |
+
+## ⚙️ Architecture & Technical Logic
+
+1. **ASCII Rendering Engine:** Utilizing the `Pillow` library, the target image is dynamically resized while mathematically compensating for the height-to-width ratio of standard terminal characters (~0.45). The RGB values are extracted and run through the standard grayscale luminance formula (`0.2126*R + 0.7152*G + 0.0722*B`) to map each pixel to a specific ASCII character density, which is then wrapped in its exact ANSI TrueColor string.
+2. **System & Diagnostic Pipelines:** `psutil` handles real-time memory and disk allocations. Hardware telemetry is executed via secure `subprocess` calls routed to `dev/null` to prevent terminal clutter. The port scanner leverages the `concurrent.futures.ThreadPoolExecutor` to probe critical ports simultaneously, ensuring the fetch executes in milliseconds rather than hanging on socket timeouts.
 
 ## 📋 Requirements
 
 * Python 3.x
-* Pillow
-* psutil
-* A terminal emulator with TrueColor (24-bit) support
+* `Pillow` (Image processing)
+* `psutil` (System telemetry)
+* A modern terminal emulator with TrueColor (24-bit) support.
 
 ```
 
